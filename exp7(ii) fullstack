@@ -1,0 +1,71 @@
+const mongoose = require("mongoose");
+
+// Define Student schema
+const studentSchema = new mongoose.Schema({
+  name: { type: String, required: true },
+  age: { type: Number, required: true },
+  course: { type: String, required: true }
+});
+
+// Create and export model
+const Student = mongoose.model("Student", studentSchema);
+module.exports = Student;
+const Student = require("../models/Student");
+
+// CREATE a new student
+exports.createStudent = async (req, res) => {
+  try {
+    const { name, age, course } = req.body;
+    const newStudent = await Student.create({ name, age, course });
+    res.status(201).json({ message: "Student created successfully", student: newStudent });
+  } catch (error) {
+    res.status(400).json({ error: error.message });
+  }
+};
+
+// READ all students
+exports.getAllStudents = async (req, res) => {
+  try {
+    const students = await Student.find();
+    res.status(200).json(students);
+  } catch (error) {
+    res.status(500).json({ error: "Failed to fetch students" });
+  }
+};
+
+// READ a single student by ID
+exports.getStudentById = async (req, res) => {
+  try {
+    const student = await Student.findById(req.params.id);
+    if (!student) return res.status(404).json({ error: "Student not found" });
+    res.status(200).json(student);
+  } catch (error) {
+    res.status(500).json({ error: "Error retrieving student" });
+  }
+};
+
+// UPDATE a student by ID
+exports.updateStudent = async (req, res) => {
+  try {
+    const updatedStudent = await Student.findByIdAndUpdate(
+      req.params.id,
+      req.body,
+      { new: true, runValidators: true }
+    );
+    if (!updatedStudent) return res.status(404).json({ error: "Student not found" });
+    res.status(200).json({ message: "Student updated successfully", student: updatedStudent });
+  } catch (error) {
+    res.status(400).json({ error: error.message });
+  }
+};
+
+// DELETE a student by ID
+exports.deleteStudent = async (req, res) => {
+  try {
+    const deletedStudent = await Student.findByIdAndDelete(req.params.id);
+    if (!deletedStudent) return res.status(404).json({ error: "Student not found" });
+    res.status(200).json({ message: "Student deleted successfully" });
+  } catch (error) {
+    res.status(500).json({ error: "Error deleting student" });
+  }
+};
